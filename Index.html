@@ -1,0 +1,211 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JARVIS AI</title>
+
+<style>
+* {box-sizing:border-box}
+body {
+  margin:0;
+  background:#020817;
+  color:#00eaff;
+  font-family:Arial;
+  text-align:center;
+}
+h1 {
+  margin-top:35px;
+  font-size:42px;
+  letter-spacing:7px;
+  text-shadow:0 0 20px cyan;
+}
+.arc {
+  width:190px;
+  height:190px;
+  border:5px solid cyan;
+  border-radius:50%;
+  margin:35px auto;
+  box-shadow:0 0 30px cyan,inset 0 0 25px cyan;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  animation:glow 2s infinite alternate;
+}
+.core {
+  width:85px;
+  height:85px;
+  background:cyan;
+  border-radius:50%;
+  box-shadow:0 0 35px cyan;
+}
+@keyframes glow {
+  from {transform:scale(1)}
+  to {transform:scale(1.06)}
+}
+button {
+  padding:14px 22px;
+  margin:8px;
+  border:1px solid cyan;
+  background:#061c31;
+  color:cyan;
+  border-radius:12px;
+  font-size:16px;
+}
+input {
+  width:75%;
+  padding:14px;
+  background:#061c31;
+  border:1px solid cyan;
+  color:white;
+  border-radius:10px;
+}
+#reply {
+  padding:20px;
+  min-height:75px;
+  color:white;
+}
+</style>
+</head>
+
+<body>
+
+<h1>J.A.R.V.I.S</h1>
+<p>PERSONAL AI SYSTEM</p>
+
+<div class="arc">
+  <div class="core"></div>
+</div>
+
+<p id="status">SYSTEM ONLINE</p>
+
+<button onclick="listen()">🎤 TALK TO JARVIS</button>
+
+<div>
+<input id="command"
+placeholder="Type your command...">
+<button onclick="send()">SEND</button>
+</div>
+
+<div id="reply">Welcome Sir. I am JARVIS.</div>
+
+<button onclick="setLang('hi-IN')">हिंदी</button>
+<button onclick="setLang('en-IN')">English</button>
+
+<script>
+
+let currentLang = "hi-IN";
+
+function setLang(lang) {
+ currentLang = lang;
+ speak(lang === "hi-IN" ?
+ "Jarvis Hindi mode mein taiyar hai." :
+ "English mode activated, Sir.");
+}
+
+function speak(text) {
+ document.getElementById("reply").innerText=text;
+ let speech = new SpeechSynthesisUtterance(text);
+ speech.lang = currentLang;
+ speech.rate = 1;
+ speechSynthesis.cancel();
+ speechSynthesis.speak(speech);
+}
+
+function listen() {
+
+ const SpeechRecognition =
+ window.SpeechRecognition ||
+ window.webkitSpeechRecognition;
+
+ if(!SpeechRecognition) {
+  speak("Please use Google Chrome on Android.");
+  return;
+ }
+
+ let recognition = new SpeechRecognition();
+ recognition.lang = currentLang;
+ recognition.continuous = false;
+ recognition.interimResults = false;
+
+ document.getElementById("status").innerText="LISTENING...";
+
+ recognition.onresult = function(event) {
+  let text = event.results[0][0].transcript;
+  document.getElementById("command").value=text;
+  processCommand(text);
+ };
+
+ recognition.onerror = function() {
+  document.getElementById("status").innerText="TRY AGAIN";
+ };
+
+ recognition.onend = function() {
+  document.getElementById("status").innerText="SYSTEM ONLINE";
+ };
+
+ recognition.start();
+}
+
+function send() {
+ let text=document.getElementById("command").value;
+ processCommand(text);
+}
+
+function processCommand(input) {
+
+ let cmd=input.toLowerCase().trim();
+
+ if(cmd.includes("hello") || cmd.includes("नमस्ते")) {
+  speak("Hello Sir! How can I help you?");
+ }
+
+ else if(cmd.includes("time") || cmd.includes("समय")) {
+  speak("The time is "+
+  new Date().toLocaleTimeString());
+ }
+
+ else if(cmd.includes("date") || cmd.includes("तारीख")) {
+  speak("Today's date is "+
+  new Date().toDateString());
+ }
+
+ else if(cmd.includes("youtube")) {
+  speak("Opening YouTube Sir.");
+  window.open("https://youtube.com","_blank");
+ }
+
+ else if(cmd.includes("google")) {
+  speak("Opening Google Sir.");
+  window.open("https://google.com","_blank");
+ }
+
+ else if(cmd.includes("search") || cmd.includes("खोजो")) {
+  let query=cmd.replace("search","").replace("खोजो","");
+  speak("Searching on Google.");
+  window.open(
+   "https://www.google.com/search?q="+
+   encodeURIComponent(query),"_blank"
+  );
+ }
+
+ else if(cmd.includes("who are you") ||
+         cmd.includes("tum kaun")) {
+  speak("I am JARVIS, your personal AI assistant.");
+ }
+
+ else if(cmd.includes("stop")) {
+  speechSynthesis.cancel();
+  document.getElementById("reply").innerText="Stopped.";
+ }
+
+ else {
+  speak("Sir, this command needs my AI brain. Please connect an AI service.");
+ }
+
+}
+
+</script>
+</body>
+</html>
+
